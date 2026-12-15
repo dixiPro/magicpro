@@ -6,12 +6,15 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Illuminate\Support\Facades\DB;
 use MagicProDatabaseModels\Article;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Auth;
 use MagicProSrc\Config\MagicGlobals; // Глобальные константы
 
 
 class DynamicRouteHandler
 {
+    /** The language of the address, for the page 404 too. */
+    private string $lang = '';
 
     private function checkRout(Request $request, $routeParams, $segments)
     {
@@ -165,11 +168,59 @@ class DynamicRouteHandler
         }
     }
 
+    /**
+     * An address without a language that has to get one: GET and HEAD of a
+     * page. A file (`/robots.txt`) is the same for all languages, and POST
+     * would lose its body on a redirect — the form sends `lang` itself.
+     */
+    private function needsLanguage(Request $request, array $segments): bool
+    {
+        if (! in_array($request->getMethod(), ['GET', 'HEAD'], true)) {
+            return false;
+        }
+
+        return $segments === [] || ! (str_contains($segments[0], '.') || str_contains($segments[0], '___'));
+    }
+
+    /**
+     * 302 to the same address with the language of the browser in front. Not
+     * 301: another visitor of the same address may get another language.
+     */
+    private function redirectToLanguage(Request $request, array $segments)
+    {
+        // segments() are decoded: a space or a cyrillic slug goes back encoded
+        $to = '/' . implode('/', array_map('rawurlencode', array_merge([SiteLang::fromBrowser($request)], $segments)));
+        $query = $request->getQueryString();
+
+        return redirect($to . ($query !== null && $query !== '' ? '?' . $query : ''), 302)
+            ->header('Vary', 'Accept-Language');
+    }
+
     private function checkFirts(Request $request)
     {
 
         // 🔹 Получаем текущий путь
         $segments = $request->segments(); // ['testPage', 'param1', 'param2']  
+
+        // язык сайта: первый сегмент из SITE_LANGUAGES снимается; адрес без
+        // языка на GET уходит 302 на язык браузера
+        $lang = '';
+
+        if (SiteLang::enabled()) {
+            if ($segments !== [] && SiteLang::isLanguage($segments[0])) {
+                $lang = strtolower(array_shift($segments));
+            } elseif ($this->needsLanguage($request, $segments)) {
+                return $this->redirectToLanguage($request, $segments);
+            }
+
+            if ($lang !== '') {
+                App::setLocale($lang);
+            }
+        }
+
+        $this->lang = $lang;
+        $request->attributes->set(SiteLang::ATTRIBUTE, $lang);
+
         // заглавная
         if (empty($segments)) {
             $page = 'index';
@@ -235,7 +286,7 @@ class DynamicRouteHandler
         $view      = 'magic::' . $article['name'];
         $controllerName = '\\MagicProControllers\\' . $name;
 
-        $env = compact('name', 'title', 'artId', 'parentId', 'view');
+        $env = compact('name', 'title', 'artId', 'parentId', 'view', 'lang');
 
         // без контроллера — сразу вьюха
         if (! $routeParams['useController']) {
@@ -267,6 +318,7 @@ class DynamicRouteHandler
             throw $e;
         } catch (\Throwable $th) {
             return response()->view('magic::' . ART_NAME_404, [
+                'Env'     => ['lang' => $this->lang],
                 'message' => $th->getMessage(),
                 'file'    => $th->getFile(),
                 'line'    => $th->getLine(),

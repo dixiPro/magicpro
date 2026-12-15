@@ -59,6 +59,8 @@ return [
     'cron_log_success' => 'Log cron tasks that ran',
     'archive_days' => 'Days to keep the archive of article versions (0 — forever)',
     'public_upload_dir' => 'Image upload directory relative to public',
+    'multilang' => 'Multilingual site: the language opens the address, /en/art',
+    'site_languages' => 'Languages of the site, latin codes; the first one is the main',
     'excluded_routes' => 'Routes excluded from dynamic routing',
     'render_url' => 'Additional urls for static page rendering',
     'enable_url_params' => 'Allowed url parameters after ?',
@@ -94,6 +96,8 @@ return [
     'group_images'          => 'Images',
     'diagnostics_title'     => 'Diagnostics',
     'diagnostics_ok_title'  => 'Checked',
+    'php_version'           => 'PHP version',
+    'laravel_version'       => 'Laravel version',
 
     // Checks that passed: the detail of a line is added by the installer
     'install_ok_admin'          => 'Admins are in place',

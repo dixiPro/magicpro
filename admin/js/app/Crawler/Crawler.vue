@@ -153,7 +153,14 @@ async function start() {
     await go(el, '');
   }
 
-  await go('/', '');
+  // a multilingual site sends `/` to the language of the browser with 302:
+  // the crawl starts from every language instead
+  const languages = iniParams.value.MULTILANG ? iniParams.value.SITE_LANGUAGES || [] : [];
+  const starts = languages.length ? languages.map((lang) => '/' + lang) : ['/'];
+
+  for (const el of starts) {
+    await go(el, '');
+  }
 
   let sorted = {};
   Object.keys(result.value)

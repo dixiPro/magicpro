@@ -10,6 +10,23 @@ return [
         'mutable' => true,
     ],
 
+    // the site in several languages: `/en/art` opens the article `art` with
+    // $Env['lang'] = 'en'. Not the language of the admin panel — that is LANGUAGE
+    'MULTILANG' => [
+        'label'   => 'multilang',
+        'type'    => 'boolean',
+        'default' => false,
+        'mutable' => true,
+    ],
+
+    // codes of the languages of the site; the first one is the main language
+    'SITE_LANGUAGES' => [
+        'label'   => 'site_languages',
+        'type'    => 'array',
+        'default' => ['ru', 'en'],
+        'mutable' => true,
+    ],
+
     'PUBLIC_UPLOAD_DIR' => [
         'label'   => 'public_upload_dir',
         'type'    => 'string',

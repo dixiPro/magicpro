@@ -49,10 +49,11 @@ id, и у корня, у которого родителя нет.
 | markdown оператора в html | `mdToHtml` |
 | строка в кусок адреса, текст под мета-теги | `translitForUrl`, `trimAndCutText` |
 | посмотреть значение при отладке | `dump` |
+| многоязычный сайт: языки, ссылка с языком, `hreflang` | `langList`, `langUrl`, `langHead` |
 
 ## Методы
 
-[getDoc](#getdoc) · [getRecaptureKey](#getrecapturekey) · [verifyRecapture](#verifyrecapture) · [sendMail](#sendmail) · [addLog](#addlog) · [telegramSend](#telegramsend) · [crypt](#crypt) · [decrypt](#decrypt) · [dump](#dump) · [imageReduceX](#imagereducex) · [imageReduceY](#imagereducey) · [imageCacheClear](#imagecacheclear) · [imageCacheCleanup](#imagecachecleanup) · [imageType](#imagetype) · [feedText](#feedtext) · [mdToHtml](#mdtohtml) · [translitForUrl](#translitforurl) · [trimAndCutText](#trimandcuttext) · [getParent](#getparent) · [getChildrenById](#getchildrenbyid) · [getChildrenByName](#getchildrenbyname) · [getArtByName](#getartbyname) · [getArtById](#getartbyid) · [getPathToRootById](#getpathtorootbyid)
+[getDoc](#getdoc) · [getRecaptureKey](#getrecapturekey) · [verifyRecapture](#verifyrecapture) · [sendMail](#sendmail) · [addLog](#addlog) · [telegramSend](#telegramsend) · [crypt](#crypt) · [decrypt](#decrypt) · [dump](#dump) · [imageReduceX](#imagereducex) · [imageReduceY](#imagereducey) · [imageCacheClear](#imagecacheclear) · [imageCacheCleanup](#imagecachecleanup) · [imageType](#imagetype) · [feedText](#feedtext) · [mdToHtml](#mdtohtml) · [translitForUrl](#translitforurl) · [trimAndCutText](#trimandcuttext) · [getParent](#getparent) · [getChildrenById](#getchildrenbyid) · [getChildrenByName](#getchildrenbyname) · [getArtByName](#getartbyname) · [getArtById](#getartbyid) · [getPathToRootById](#getpathtorootbyid) · [langList](#langlist) · [langUrl](#langurl) · [langHead](#langhead)
 
 ### getDoc
 
@@ -413,3 +414,48 @@ MproHelper::getPathToRootById(int $id): array
 тоже: обход останавливается, второй раз в ту же статью не заходит.
 
 `$id` — id статьи.
+
+### langList
+
+```php
+MproHelper::langList(): array
+```
+
+Языки сайта из настройки `SITE_LANGUAGES`, первый — основной. Пустой
+массив, пока многоязычность (`MULTILANG`) выключена.
+
+    @foreach (MproHelper::langList() as $code)
+        <a href="{{ MproHelper::langUrl(request()->getRequestUri(), $code) }}">{{ $code }}</a>
+    @endforeach
+
+### langUrl
+
+```php
+MproHelper::langUrl(string $path, string $lang = ''): string
+```
+
+Адрес этого сайта с языком впереди: `/art` → `/en/art`.
+
+`$path` — адрес от корня, можно с параметрами и `?query`. Язык, который
+уже стоит впереди, заменяется — так делается переключатель языка.
+`$lang` — пустой берётся из текущего адреса, без него — основной.
+Как есть остаются: чужой хост, файл (`/robots.txt`) и любой адрес, пока
+многоязычность выключена. Ссылки в меню, шаблонах и `action` форм —
+через него.
+
+    <a href="{{ MproHelper::langUrl('/' . $child['name']) }}">{{ $child['title'] }}</a>
+    <form method="post" action="{{ MproHelper::langUrl('/feedback') }}">
+
+### langHead
+
+```php
+MproHelper::langHead(): string
+```
+
+Ссылки для `<head>` текущей страницы: `canonical` на её язык,
+`hreflang` на каждый язык и `x-default` на адрес без языка (он уводит
+на язык браузера). Пустая строка, пока многоязычность выключена.
+
+    <html lang="{{ $Env['lang'] }}">
+    <head>
+        {!! MproHelper::langHead() !!}

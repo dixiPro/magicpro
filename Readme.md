@@ -269,13 +269,12 @@ Development is active and MagicPro currently targets **Laravel 13**.
 ## ⚙️ Installation
 
 ```bash
-composer create-project laravel/laravel myapp
 
-cd myapp
-
-# config laravel [Cookbook.md](Cookbook.md#laravel).
+# install and config laravel [Cookbook.md](Cookbook.md#laravel).
 
 composer require dixipro/magicpro
+
+php artisan vendor:publish --provider="Spatie\MediaLibrary\MediaLibraryServiceProvider" --tag="medialibrary-migrations"
 
 php artisan migrate
 
@@ -285,6 +284,8 @@ php artisan magicpro:admin
 
 (sudo crontab -u www-data -l 2>/dev/null; echo "* * * * * cd $(pwd) && /usr/bin/php artisan schedule:run >> /dev/null 2>&1") | sort -u | sudo crontab -u www-data -
 ```
+
+`vendor:publish` copies the migration of the `media` table of Spatie Media Library, where feed images live: the library is installed with MagicPro but never runs its migration itself.
 
 The last command adds Laravel Scheduler to the `www-data` crontab using the current project directory automatically.
 

@@ -5,6 +5,7 @@ namespace MagicProAdminControllers;
 use Illuminate\Support\Facades\File;
 use MagicProSrc\MagicFile;
 use MagicProSrc\Config\MagicGlobals;
+use MagicProSrc\Routing\SiteLang;
 
 // 🧩 default controller
 define('DEFAULT_CONTROLLER', __DIR__ . '/default/defaultController.php');
@@ -118,6 +119,9 @@ function deleteMpro(array $article): void
  * Уходит и `html/<имя>/` — там лежат запечённые варианты того же адреса с
  * параметрами. Адреса у статей плоские, `/<имя>`, поэтому чужого там нет.
  * У главной файл называется `index.html`.
+ *
+ * Многоязычный сайт: та же статья запечена на каждом языке — `html/en/<имя>.html`
+ * и `html/en/<имя>/`, у главной `html/en.html`. Они уходят тоже.
  */
 function forgetStaticHtml(string $name): void
 {
@@ -133,10 +137,22 @@ function forgetStaticHtml(string $name): void
         return;
     }
 
-    @unlink($dir . '/' . $name . '.html');
+    $bases = [$dir];
 
-    if (is_dir($dir . '/' . $name)) {
-        File::deleteDirectory($dir . '/' . $name);
+    foreach (SiteLang::languages() as $lang) {
+        $bases[] = $dir . '/' . $lang;
+
+        if ($name === 'index') {
+            @unlink($dir . '/' . $lang . '.html');
+        }
+    }
+
+    foreach ($bases as $base) {
+        @unlink($base . '/' . $name . '.html');
+
+        if (is_dir($base . '/' . $name)) {
+            File::deleteDirectory($base . '/' . $name);
+        }
     }
 }
 

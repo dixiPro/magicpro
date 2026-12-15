@@ -1,2 +1,2 @@
 <?php
-define('MAGIC_VERSION', '1.155');
+define('MAGIC_VERSION', '1.156');

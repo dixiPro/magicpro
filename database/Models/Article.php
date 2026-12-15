@@ -4,6 +4,7 @@ namespace MagicProDatabaseModels; // в композере прописывае�
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\ValidationException;
+use MagicProSrc\Routing\SiteLang;
 
 class Article extends Model
 {
@@ -126,6 +127,14 @@ class Article extends Model
             if (!preg_match('/^[a-zA-Z0-9_-]+$/', $m->name)) {
                 throw ValidationException::withMessages([
                     'name' => 'Имя статьи может содержать только латинские буквы, цифры, дефис и подчёркивание.',
+                ]);
+            }
+
+            // `/en/art` is the article `art` in English: an article named
+            // like a language of the site would never be opened by its address
+            if (SiteLang::enabled() && SiteLang::isLanguage($m->name)) {
+                throw ValidationException::withMessages([
+                    'name' => "Имя '{$m->name}' занято кодом языка сайта (SITE_LANGUAGES).",
                 ]);
             }
 

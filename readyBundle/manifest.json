@@ -1,6 +1,6 @@
 {
-  "_EditGroup-BVMTO-Dj.js": {
-    "file": "assets/EditGroup-BVMTO-Dj.js",
+  "_EditGroup-BAd_o18C.js": {
+    "file": "assets/EditGroup-BAd_o18C.js",
     "name": "EditGroup",
     "imports": [
       "_ToastConfirm-BNIfcHfI.js"
@@ -150,7 +150,7 @@
     ]
   },
   "admin/js/crawler.js": {
-    "file": "assets/crawler-B2YBp18w.js",
+    "file": "assets/crawler-B4rl86eo.js",
     "name": "crawler",
     "src": "admin/js/crawler.js",
     "isEntry": true,
@@ -164,7 +164,7 @@
       "_index-BlkBB1c0.js"
     ],
     "css": [
-      "assets/crawler-bWN07Xn6.css"
+      "assets/crawler-BhhID62J.css"
     ]
   },
   "admin/js/cronAdmin.js": {
@@ -182,7 +182,7 @@
     ]
   },
   "admin/js/editLaravelUsers.js": {
-    "file": "assets/editLaravelUsers-C_3UbASK.js",
+    "file": "assets/editLaravelUsers-CVp_zEVC.js",
     "name": "editLaravelUsers",
     "src": "admin/js/editLaravelUsers.js",
     "isEntry": true,
@@ -191,7 +191,7 @@
       "_index-CvaTlFDZ.js",
       "_index-QL6U1gOR.js",
       "_index-NT6X6rO3.js",
-      "_EditGroup-BVMTO-Dj.js",
+      "_EditGroup-BAd_o18C.js",
       "_index-BlkBB1c0.js"
     ],
     "css": [
@@ -291,7 +291,7 @@
     ]
   },
   "admin/js/setup.js": {
-    "file": "assets/setup-B1lzG5Fh.js",
+    "file": "assets/setup-B4T3VjyB.js",
     "name": "setup",
     "src": "admin/js/setup.js",
     "isEntry": true,
@@ -302,7 +302,7 @@
       "_index-QL6U1gOR.js",
       "_index-NT6X6rO3.js",
       "_LoadingButton-DYYTYndv.js",
-      "_EditGroup-BVMTO-Dj.js",
+      "_EditGroup-BAd_o18C.js",
       "_index-BlkBB1c0.js"
     ],
     "css": [

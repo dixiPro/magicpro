@@ -157,7 +157,7 @@ alias `API_SiteAuth`. Модель — `App\Models\User` хоста, guard — `
 ### Токены
 
 ```text
-json {type, email, postUrl, time}  →  Crypt::encryptString  →  base64url без '='
+json {type, email, postUrl, lang, time}  →  Crypt::encryptString  →  base64url без '='
 ```
 
 | `type` | Выдаёт | Срок |
@@ -177,20 +177,27 @@ json {type, email, postUrl, time}  →  Crypt::encryptString  →  base64url б�
 с `/\`, без управляющих символов; иначе `/`. Проверяется и при выдаче, и при
 чтении токена.
 
+`lang` — язык многоязычного сайта (см. [многоязычный сайт](../mainUse/multilang.md)):
+из параметра `lang` команды, при чтении — `SiteLang::pick()`, язык не из списка
+или токен без `lang` (выпущен раньше) — основной язык. Многоязычность
+выключена — пустая строка.
+
 ### Письма со ссылкой
 
-`sendLinkLetter($type, $email, $postUrl)` — общая часть `sendRegisterEmail`,
+`sendLinkLetter($type, $email, $postUrl, $lang)` — общая часть `sendRegisterEmail`,
 `sendChangePasswordEmail`, `renewLink`:
 
 1. адрес страницы и блейд из настроек, пусто — `settings_missing`;
 2. `MagicProEvent::addEvent("mail_<email>_registration"` или
    `"mail_<email>_reset_password", +10 минут)`; событие есть —
    `letter_already_sent`;
-3. ссылка `url(<страница>/<токен>)`, рендер `view($blade, [$authLinkUrl|$authResetPasswordUrl])`;
+3. ссылка `url(SiteLang::url(<страница>/<токен>, $lang))` — на многоязычном
+   сайте с префиксом языка (`/en/auth2_register/<токен>`), рендер
+   `view($blade, [$authLinkUrl|$authResetPasswordUrl, $lang])`;
 4. `MproHelper::sendMail`, тема — `<title>` письма или умолчание;
 5. рендер или отправка упали — событие удаляется, `letter_failed`.
 
-`postLetter` после регистрации: пустой блейд — не отправляется; ошибка — в лог
+`postLetter` после регистрации получает `$lang` из токена: пустой блейд — не отправляется; ошибка — в лог
 `api`, регистрация не откатывается.
 
 ### reCAPTCHA

@@ -37,6 +37,12 @@
         </div>
     @endif
 
+    {{-- what the package runs on --}}
+    <div class="mt-4">
+        <div>@magic_msg('php_version'): <strong>{{ PHP_VERSION }}</strong></div>
+        <div>@magic_msg('laravel_version'): <strong>{{ app()->version() }}</strong></div>
+    </div>
+
     <div class="mt-4">@magic_msg('current_user')</div>
     @php
         MproHelper::dump(Auth::guard('magic')->user());

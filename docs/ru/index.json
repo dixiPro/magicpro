@@ -45,6 +45,12 @@
           "agent": true
         },
         {
+          "name": "Многоязычный сайт",
+          "link": "mainUse/multilang.md",
+          "about": "язык в адресе /en/art: настройки MULTILANG и SITE_LANGUAGES, $Env['lang'], 302 по браузеру, langUrl, langHead, письма, статика",
+          "agent": true
+        },
+        {
           "name": "Редактор, дерево, архив версий",
           "link": "mainUse/editor.md",
           "about": "работа в редакторе статей: дерево, клавиши, заготовки, архив версий"

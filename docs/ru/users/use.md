@@ -136,9 +136,9 @@ Laravel и могут означать другого пользователя.
 | Команда | Параметры | В `data` при успехе | `errorCode` |
 | --- | --- | --- | --- |
 | `checkEmail` | `email`, `gToken` | `emailToken`, `emailActive` | `captcha_failed`, `bad_email` |
-| `sendRegisterEmail` | `emailToken`, `gToken`, `postUrl?` | — | `captcha_failed`, `token_invalid`, `token_expired`, `settings_missing`, `letter_already_sent`, `letter_failed` |
+| `sendRegisterEmail` | `emailToken`, `gToken`, `postUrl?`, `lang?` | — | `captcha_failed`, `token_invalid`, `token_expired`, `settings_missing`, `letter_already_sent`, `letter_failed` |
 | `auth` | `emailToken`, `password` | `postUrl` | `token_invalid`, `token_expired`, `user_not_found`, `wrong_password`, `too_many_attempts` |
-| `sendChangePasswordEmail` | `emailToken`, `gToken`, `postUrl?` | — | `captcha_failed`, `token_invalid`, `token_expired`, `user_not_found`, `settings_missing`, `letter_already_sent`, `letter_failed` |
+| `sendChangePasswordEmail` | `emailToken`, `gToken`, `postUrl?`, `lang?` | — | `captcha_failed`, `token_invalid`, `token_expired`, `user_not_found`, `settings_missing`, `letter_already_sent`, `letter_failed` |
 | `registerUserByToken` | `token`, `password?` | `postUrl` | `token_invalid`, `token_expired`, `logged_in_as_other`, `password_required`, `bad_password`, `registration_failed` |
 | `changePassword` | `token`, `password` | `postUrl` | `token_invalid`, `token_expired`, `user_not_found`, `bad_password` |
 | `renewLink` | `token`, `gToken` | — | `captcha_failed`, `token_invalid`, `settings_missing`, `letter_already_sent`, `letter_failed` |
@@ -146,7 +146,13 @@ Laravel и могут означать другого пользователя.
 - `emailActive` — есть ли такой пользователь.
 - `gToken` — токен reCAPTCHA из формы.
 - `postUrl` — только путь этого сайта (`/cabinet`); всё остальное (`https://…`,
-  `//…`) становится `/`. Не передан — берётся из настроек.
+  `//…`) становится `/`. Не передан — берётся из настроек. На многоязычном
+  сайте передавать уже с языком: `/en/cabinet`.
+- `lang` — язык письма на [многоязычном сайте](../mainUse/multilang.md). У API
+  нет языка в адресе, поэтому его присылает форма (`$Env['lang']` страницы).
+  Не передан или не из списка — основной язык. Язык живёт в токене: ссылка
+  письма получает префикс (`/en/<registerUrl>/<token>`), `postLetter` и
+  `renewLink` берут язык из токена.
 - Письмо одного вида на один адрес — не чаще раза в 10 минут
   (`letter_already_sent`). Письмо не ушло — пауза снимается.
 - `auth`: 5 неверных паролей подряд на один email с одного адреса — минута паузы.
@@ -191,9 +197,12 @@ Laravel и могут означать другого пользователя.
 
 | Письмо | Переменные |
 | --- | --- |
-| `authLetter` | `$authLinkUrl` — `registerUrl/<token>` |
-| `postLetter` | `$userEmail`, `$userPassword` |
-| `resetPasswordLetter` | `$authResetPasswordUrl` — `resetPasswordUrl/<token>` |
+| `authLetter` | `$authLinkUrl` — `registerUrl/<token>`, `$lang` |
+| `postLetter` | `$userEmail`, `$userPassword`, `$lang` |
+| `resetPasswordLetter` | `$authResetPasswordUrl` — `resetPasswordUrl/<token>`, `$lang` |
+
+`$lang` — код языка, пустая строка на одноязычном сайте. Текст и тему
+(`<title>`) на нужном языке выбирает сам блейд.
 
 `$userPassword` выводить не обязательно: можно написать «пароль, указанный при
 регистрации». Тема письма — `<title>` блейда; нет его — `Confirm your email`,

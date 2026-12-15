@@ -11,9 +11,9 @@
 composer require dixipro/magicpro
 php artisan vendor:publish --provider="Spatie\MediaLibrary\MediaLibraryServiceProvider" --tag="medialibrary-migrations"
 php artisan migrate
+php artisan storage:link
 php artisan magicpro:admin
 (sudo crontab -u www-data -l 2>/dev/null; echo "* * * * * cd $(pwd) && /usr/bin/php artisan schedule:run >> /dev/null 2>&1") | sort -u | sudo crontab -u www-data -
-php artisan storage:link
 ```
 
 `magicpro:admin` спросит email и пароль администратора. Крон нужен для отложенных

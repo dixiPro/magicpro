@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use MagicProDatabaseModels\MagicProEvent;
 use MagicProSrc\Config\MagicGlobals;
+use MagicProSrc\Routing\SiteLang;
 
 /**
  * Sign-up and sign-in of visitors of the site. Public: `POST /api/auth` for a
@@ -20,6 +21,10 @@ use MagicProSrc\Config\MagicGlobals;
  * within its lifetime works.
  *
  * Every refusal carries `data.errorCode`, the page chooses its text by it.
+ *
+ * A multilingual site sends `lang` with the commands that send a letter: the
+ * API has no language in its address. The language travels in the token, the
+ * link of the letter gets its prefix, the blades of the letters get `$lang`.
  * Settings — group AUTH, edited on the admin screen «Пользователи».
  */
 class API_SiteAuth extends AbstractApi
@@ -95,7 +100,7 @@ class API_SiteAuth extends AbstractApi
 
         $token = self::readLiveToken($params['emailToken'] ?? '', [self::TOKEN_EMAIL]);
 
-        self::sendLinkLetter(self::TOKEN_REGISTER, $token['email'], self::postUrl($params));
+        self::sendLinkLetter(self::TOKEN_REGISTER, $token['email'], self::postUrl($params), self::lang($params));
 
         return [];
     }
@@ -132,7 +137,7 @@ class API_SiteAuth extends AbstractApi
             throw new ApiError('user_not_found', 'user not found');
         }
 
-        self::sendLinkLetter(self::TOKEN_RESET, $token['email'], self::postUrl($params));
+        self::sendLinkLetter(self::TOKEN_RESET, $token['email'], self::postUrl($params), self::lang($params));
 
         return [];
     }
@@ -193,7 +198,7 @@ class API_SiteAuth extends AbstractApi
         }
 
         self::loginUser($user);
-        self::sendPostLetter($token['email'], $password);
+        self::sendPostLetter($token['email'], $password, $token['lang']);
 
         return ['postUrl' => $postUrl];
     }
@@ -227,7 +232,7 @@ class API_SiteAuth extends AbstractApi
 
         $token = self::readToken($params['token'] ?? '', [self::TOKEN_REGISTER, self::TOKEN_RESET]);
 
-        self::sendLinkLetter($token['type'], $token['email'], $token['postUrl']);
+        self::sendLinkLetter($token['type'], $token['email'], $token['postUrl'], $token['lang']);
 
         return [];
     }
@@ -283,12 +288,13 @@ class API_SiteAuth extends AbstractApi
     //                     tokens
     // ==================================================================
 
-    protected static function makeToken(string $type, string $email, string $postUrl = ''): string
+    protected static function makeToken(string $type, string $email, string $postUrl = '', string $lang = ''): string
     {
         $encrypted = Crypt::encryptString(json_encode([
             'type'    => $type,
             'email'   => $email,
             'postUrl' => $postUrl,
+            'lang'    => $lang,
             'time'    => now()->timestamp,
         ], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
 
@@ -336,6 +342,8 @@ class API_SiteAuth extends AbstractApi
             'type'    => $data['type'],
             'email'   => $data['email'],
             'postUrl' => self::localPath($data['postUrl'] ?? ''),
+            // a token made before the languages has none: the main one
+            'lang'    => self::lang($data),
             'expired' => now()->timestamp - $data['time'] > $minutes * 60,
         ];
     }
@@ -356,7 +364,7 @@ class API_SiteAuth extends AbstractApi
     // ==================================================================
 
     /** A letter with a link: registration or password change. */
-    protected static function sendLinkLetter(string $type, string $email, string $postUrl): void
+    protected static function sendLinkLetter(string $type, string $email, string $postUrl, string $lang = ''): void
     {
         $letter = self::LETTERS[$type];
         $page = trim((string) self::setting($letter['url']));
@@ -372,10 +380,10 @@ class API_SiteAuth extends AbstractApi
             throw new ApiError('letter_already_sent', 'the letter has already been sent');
         }
 
-        $link = url(rtrim($page, '/') . '/' . self::makeToken($type, $email, $postUrl));
+        $link = url(SiteLang::url(rtrim($page, '/') . '/' . self::makeToken($type, $email, $postUrl, $lang), $lang));
 
         try {
-            $html = view($blade, [$letter['var'] => $link])->render();
+            $html = view($blade, [$letter['var'] => $link, 'lang' => $lang])->render();
             $res = \MproHelper::sendMail([
                 'email' => $email,
                 'subj'  => self::subject($html, $letter['subject']),
@@ -397,7 +405,7 @@ class API_SiteAuth extends AbstractApi
      * After registration. The account already exists, so a letter that did
      * not go out breaks nothing: it is logged, the registration stands.
      */
-    protected static function sendPostLetter(string $email, string $password): void
+    protected static function sendPostLetter(string $email, string $password, string $lang = ''): void
     {
         $blade = trim((string) self::setting('postLetter'));
 
@@ -406,7 +414,7 @@ class API_SiteAuth extends AbstractApi
         }
 
         try {
-            $html = view($blade, ['userEmail' => $email, 'userPassword' => $password])->render();
+            $html = view($blade, ['userEmail' => $email, 'userPassword' => $password, 'lang' => $lang])->render();
 
             \MproHelper::sendMail([
                 'email' => $email,
@@ -452,6 +460,15 @@ class API_SiteAuth extends AbstractApi
         }
 
         return $value;
+    }
+
+    /**
+     * `lang` from the request or a token: a language of the site, otherwise
+     * the main one. Empty while the site has one language.
+     */
+    protected static function lang(array $params): string
+    {
+        return SiteLang::enabled() ? SiteLang::pick($params['lang'] ?? '') : '';
     }
 
     /** postUrl from the request, otherwise from settings; a path of this site. */

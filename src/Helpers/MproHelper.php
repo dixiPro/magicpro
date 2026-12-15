@@ -11,6 +11,7 @@ use League\CommonMark\Normalizer\SlugNormalizer;
 use League\CommonMark\Normalizer\TextNormalizerInterface;
 use MagicProSrc\Api\API_SiteAuth;
 use MagicProSrc\Config\MagicGlobals;
+use MagicProSrc\Routing\SiteLang;
 use MagicProSrc\Image\ImageJob;
 use MagicProSrc\Mail\API_Mail;
 use Monolog\Logger;
@@ -66,6 +67,7 @@ use Monolog\Handler\RotatingFileHandler;
  * | markdown оператора в html | `mdToHtml` |
  * | строка в кусок адреса, текст под мета-теги | `translitForUrl`, `trimAndCutText` |
  * | посмотреть значение при отладке | `dump` |
+ * | многоязычный сайт: языки, ссылка с языком, `hreflang` | `langList`, `langUrl`, `langHead` |
  *
  */
 class MproHelper
@@ -1123,5 +1125,72 @@ class MproHelper
         }
 
         return $path;
+    }
+
+    /**
+     * @ru
+     * Языки сайта из настройки `SITE_LANGUAGES`, первый — основной. Пустой
+     * массив, пока многоязычность (`MULTILANG`) выключена.
+     *
+     *     @foreach (MproHelper::langList() as $code)
+     *         <a href="{{ MproHelper::langUrl(request()->getRequestUri(), $code) }}">{{ $code }}</a>
+     *     @endforeach
+     *
+     * @en
+     * Languages of the site from `SITE_LANGUAGES`, the first one is the main.
+     * An empty array while `MULTILANG` is off.
+     */
+    public static function langList(): array
+    {
+        return SiteLang::enabled() ? SiteLang::languages() : [];
+    }
+
+    /**
+     * @ru
+     * Адрес этого сайта с языком впереди: `/art` → `/en/art`.
+     *
+     * `$path` — адрес от корня, можно с параметрами и `?query`. Язык, который
+     * уже стоит впереди, заменяется — так делается переключатель языка.
+     * `$lang` — пустой берётся из текущего адреса, без него — основной.
+     * Как есть остаются: чужой хост, файл (`/robots.txt`) и любой адрес, пока
+     * многоязычность выключена. Ссылки в меню, шаблонах и `action` форм —
+     * через него.
+     *
+     *     <a href="{{ MproHelper::langUrl('/' . $child['name']) }}">{{ $child['title'] }}</a>
+     *     <form method="post" action="{{ MproHelper::langUrl('/feedback') }}">
+     *
+     * @en
+     * An address of this site with the language in front: `/art` → `/en/art`.
+     *
+     * `$path` — an address from the root, parameters and `?query` allowed. A
+     * language already in front is replaced — that is the language switcher.
+     * `$lang` — empty takes the one of the current address, without it the
+     * main one. Left as they are: another host, a file (`/robots.txt`) and any
+     * address while multilingualism is off.
+     */
+    public static function langUrl(string $path, string $lang = ''): string
+    {
+        return SiteLang::url($path, $lang);
+    }
+
+    /**
+     * @ru
+     * Ссылки для `<head>` текущей страницы: `canonical` на её язык,
+     * `hreflang` на каждый язык и `x-default` на адрес без языка (он уводит
+     * на язык браузера). Пустая строка, пока многоязычность выключена.
+     *
+     *     <html lang="{{ $Env['lang'] }}">
+     *     <head>
+     *         {!! MproHelper::langHead() !!}
+     *
+     * @en
+     * Links for `<head>` of the current page: `canonical` on its language,
+     * `hreflang` on every language and `x-default` on the address without a
+     * language (it sends to the language of the browser). An empty string
+     * while multilingualism is off.
+     */
+    public static function langHead(): string
+    {
+        return SiteLang::head();
     }
 }

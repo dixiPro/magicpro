@@ -13,7 +13,4 @@ const value = defineModel();
   <div>
     <ToggleSwitch v-model="value" :disabled="!mutable" />
   </div>
-  <div v-if="mutable">
-    <small>{{ defaultValue }}</small>
-  </div>
 </template>
