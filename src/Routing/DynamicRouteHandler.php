@@ -318,7 +318,13 @@ class DynamicRouteHandler
             throw $e;
         } catch (\Throwable $th) {
             return response()->view('magic::' . ART_NAME_404, [
-                'Env'     => ['lang' => $this->lang],
+                // same keys as a normal page, so layouts reading $Env['artId'] don't break;
+                // keep the Env a controller may have shared, add the language
+                'Env'     => array_merge(
+                    array_fill_keys(['name', 'title', 'artId', 'parentId', 'view'], null),
+                    view()->shared('Env', []),
+                    ['lang' => $this->lang]
+                ),
                 'message' => $th->getMessage(),
                 'file'    => $th->getFile(),
                 'line'    => $th->getLine(),
